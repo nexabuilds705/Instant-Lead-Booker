@@ -433,7 +433,7 @@ components:
 
     Settings:
       type: object
-      required: [id, businessName, agentName, agentVoiceId, systemPrompt, createdAt, updatedAt]
+      required: [id, businessName, agentName, agentVoiceId, systemPrompt, onboardingCompleted, createdAt, updatedAt]
       properties:
         id:
           type: integer
@@ -449,6 +449,22 @@ components:
           type: ["string", "null"]
         sheetsSpreadsheetId:
           type: ["string", "null"]
+        clientName:
+          type: ["string", "null"]
+        clientEmail:
+          type: ["string", "null"]
+        clientPhone:
+          type: ["string", "null"]
+        industry:
+          type: ["string", "null"]
+        monthlyVolume:
+          type: ["string", "null"]
+        crmSoftware:
+          type: ["string", "null"]
+        leadScoringNotes:
+          type: ["string", "null"]
+        onboardingCompleted:
+          type: boolean
         createdAt:
           type: string
           format: date-time
@@ -471,6 +487,22 @@ components:
           type: string
         sheetsSpreadsheetId:
           type: string
+        clientName:
+          type: string
+        clientEmail:
+          type: string
+        clientPhone:
+          type: string
+        industry:
+          type: string
+        monthlyVolume:
+          type: string
+        crmSoftware:
+          type: string
+        leadScoringNotes:
+          type: string
+        onboardingCompleted:
+          type: boolean
 
     TypeformAnswer:
       type: object

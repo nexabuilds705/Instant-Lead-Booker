@@ -231,6 +231,14 @@ export const GetSettingsResponse = zod.object({
   "systemPrompt": zod.string(),
   "calcomEventTypeId": zod.string().nullish(),
   "sheetsSpreadsheetId": zod.string().nullish(),
+  "clientName": zod.string().nullish(),
+  "clientEmail": zod.string().nullish(),
+  "clientPhone": zod.string().nullish(),
+  "industry": zod.string().nullish(),
+  "monthlyVolume": zod.string().nullish(),
+  "crmSoftware": zod.string().nullish(),
+  "leadScoringNotes": zod.string().nullish(),
+  "onboardingCompleted": zod.boolean(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
 })
@@ -245,7 +253,15 @@ export const UpdateSettingsBody = zod.object({
   "agentVoiceId": zod.string().optional(),
   "systemPrompt": zod.string().optional(),
   "calcomEventTypeId": zod.string().optional(),
-  "sheetsSpreadsheetId": zod.string().optional()
+  "sheetsSpreadsheetId": zod.string().optional(),
+  "clientName": zod.string().optional(),
+  "clientEmail": zod.string().optional(),
+  "clientPhone": zod.string().optional(),
+  "industry": zod.string().optional(),
+  "monthlyVolume": zod.string().optional(),
+  "crmSoftware": zod.string().optional(),
+  "leadScoringNotes": zod.string().optional(),
+  "onboardingCompleted": zod.boolean().optional()
 })
 
 export const UpdateSettingsResponse = zod.object({
@@ -256,6 +272,14 @@ export const UpdateSettingsResponse = zod.object({
   "systemPrompt": zod.string(),
   "calcomEventTypeId": zod.string().nullish(),
   "sheetsSpreadsheetId": zod.string().nullish(),
+  "clientName": zod.string().nullish(),
+  "clientEmail": zod.string().nullish(),
+  "clientPhone": zod.string().nullish(),
+  "industry": zod.string().nullish(),
+  "monthlyVolume": zod.string().nullish(),
+  "crmSoftware": zod.string().nullish(),
+  "leadScoringNotes": zod.string().nullish(),
+  "onboardingCompleted": zod.boolean(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
 })

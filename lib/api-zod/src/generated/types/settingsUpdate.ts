@@ -13,4 +13,12 @@ export interface SettingsUpdate {
   systemPrompt?: string;
   calcomEventTypeId?: string;
   sheetsSpreadsheetId?: string;
+  clientName?: string;
+  clientEmail?: string;
+  clientPhone?: string;
+  industry?: string;
+  monthlyVolume?: string;
+  crmSoftware?: string;
+  leadScoringNotes?: string;
+  onboardingCompleted?: boolean;
 }

@@ -158,6 +158,21 @@ export interface Settings {
   calcomEventTypeId?: string | null;
   /** @nullable */
   sheetsSpreadsheetId?: string | null;
+  /** @nullable */
+  clientName?: string | null;
+  /** @nullable */
+  clientEmail?: string | null;
+  /** @nullable */
+  clientPhone?: string | null;
+  /** @nullable */
+  industry?: string | null;
+  /** @nullable */
+  monthlyVolume?: string | null;
+  /** @nullable */
+  crmSoftware?: string | null;
+  /** @nullable */
+  leadScoringNotes?: string | null;
+  onboardingCompleted: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -169,6 +184,14 @@ export interface SettingsUpdate {
   systemPrompt?: string;
   calcomEventTypeId?: string;
   sheetsSpreadsheetId?: string;
+  clientName?: string;
+  clientEmail?: string;
+  clientPhone?: string;
+  industry?: string;
+  monthlyVolume?: string;
+  crmSoftware?: string;
+  leadScoringNotes?: string;
+  onboardingCompleted?: boolean;
 }
 
 export type TypeformAnswerField = {

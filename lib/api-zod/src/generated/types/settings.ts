@@ -16,6 +16,21 @@ export interface Settings {
   calcomEventTypeId?: string | null;
   /** @nullable */
   sheetsSpreadsheetId?: string | null;
+  /** @nullable */
+  clientName?: string | null;
+  /** @nullable */
+  clientEmail?: string | null;
+  /** @nullable */
+  clientPhone?: string | null;
+  /** @nullable */
+  industry?: string | null;
+  /** @nullable */
+  monthlyVolume?: string | null;
+  /** @nullable */
+  crmSoftware?: string | null;
+  /** @nullable */
+  leadScoringNotes?: string | null;
+  onboardingCompleted: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
