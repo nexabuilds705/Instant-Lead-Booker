@@ -3,20 +3,31 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Lead Agent API — AI-powered inbound lead qualification and booking
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: leads
+    description: Lead management
+  - name: calls
+    description: Call records and transcripts
+  - name: dashboard
+    description: Dashboard summary data
+  - name: webhooks
+    description: Inbound webhooks
+  - name: voice
+    description: Twilio voice pipeline
+  - name: settings
+    description: Agent configuration
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +35,495 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /leads:
+    get:
+      operationId: listLeads
+      tags: [leads]
+      summary: List all leads
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [new, calling, qualified, unqualified, booked, lost]
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: List of leads
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Lead"
+
+  /leads/{id}:
+    get:
+      operationId: getLead
+      tags: [leads]
+      summary: Get a lead by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Lead found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lead"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateLead
+      tags: [leads]
+      summary: Update a lead
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LeadUpdate"
+      responses:
+        "200":
+          description: Updated lead
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lead"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /leads/{id}/calls:
+    get:
+      operationId: getLeadCalls
+      tags: [leads]
+      summary: Get all calls for a lead
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of calls for this lead
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Call"
+
+  /calls:
+    get:
+      operationId: listCalls
+      tags: [calls]
+      summary: List all calls
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+      responses:
+        "200":
+          description: List of calls
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Call"
+
+  /calls/{id}:
+    get:
+      operationId: getCall
+      tags: [calls]
+      summary: Get a call by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Call found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Call"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Summary KPIs for the dashboard
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /dashboard/activity:
+    get:
+      operationId: getDashboardActivity
+      tags: [dashboard]
+      summary: Recent activity feed
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: Activity feed
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+
+  /settings:
+    get:
+      operationId: getSettings
+      tags: [settings]
+      summary: Get agent configuration
+      responses:
+        "200":
+          description: Current settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Settings"
+    patch:
+      operationId: updateSettings
+      tags: [settings]
+      summary: Update agent configuration
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SettingsUpdate"
+      responses:
+        "200":
+          description: Updated settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Settings"
+
+  /webhooks/typeform:
+    post:
+      operationId: handleTypeformWebhook
+      tags: [webhooks]
+      summary: Receive Typeform form submission
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TypeformWebhookPayload"
+      responses:
+        "200":
+          description: Webhook received
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WebhookResponse"
+
+  /voice/twiml:
+    post:
+      operationId: handleVoiceTwiml
+      tags: [voice]
+      summary: TwiML response for answered outbound call
+      responses:
+        "200":
+          description: TwiML XML
+          content:
+            application/xml:
+              schema:
+                type: string
+
+  /voice/status:
+    post:
+      operationId: handleVoiceStatus
+      tags: [voice]
+      summary: Twilio call status callback
+      responses:
+        "200":
+          description: OK
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    Lead:
+      type: object
+      required: [id, name, phone, email, serviceRequested, description, status, score, qualified, urgency, estimatedValue, notes, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        serviceRequested:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+          enum: [new, calling, qualified, unqualified, booked, lost]
+        score:
+          type: integer
+        qualified:
+          type: boolean
+        urgency:
+          type: string
+          enum: [low, medium, high]
+        estimatedValue:
+          type: ["number", "null"]
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    LeadUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [new, calling, qualified, unqualified, booked, lost]
+        qualified:
+          type: boolean
+        notes:
+          type: string
+        urgency:
+          type: string
+          enum: [low, medium, high]
+
+    Call:
+      type: object
+      required: [id, leadId, status, appointmentBooked, createdAt, leadName, leadPhone, leadService]
+      properties:
+        id:
+          type: integer
+        leadId:
+          type: integer
+        twilioCallSid:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [initiated, ringing, in-progress, completed, failed, no-answer, busy, canceled]
+        duration:
+          type: ["integer", "null"]
+        transcript:
+          type: ["string", "null"]
+        recordingUrl:
+          type: ["string", "null"]
+        appointmentBooked:
+          type: boolean
+        appointmentTime:
+          type: ["string", "null"]
+          format: date-time
+        startedAt:
+          type: ["string", "null"]
+          format: date-time
+        endedAt:
+          type: ["string", "null"]
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        leadName:
+          type: string
+        leadPhone:
+          type: string
+        leadService:
+          type: string
+
+    DashboardStats:
+      type: object
+      required: [totalLeads, qualifiedLeads, bookedAppointments, callsToday, conversionRate, avgCallDurationSeconds, totalCallsAllTime]
+      properties:
+        totalLeads:
+          type: integer
+        qualifiedLeads:
+          type: integer
+        bookedAppointments:
+          type: integer
+        callsToday:
+          type: integer
+        conversionRate:
+          type: number
+        avgCallDurationSeconds:
+          type: number
+        totalCallsAllTime:
+          type: integer
+
+    ActivityItem:
+      type: object
+      required: [id, type, title, description, createdAt]
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [lead_received, call_started, call_completed, appointment_booked, lead_qualified, lead_unqualified]
+        title:
+          type: string
+        description:
+          type: string
+        leadId:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    Settings:
+      type: object
+      required: [id, businessName, agentName, agentVoiceId, systemPrompt, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        businessName:
+          type: string
+        agentName:
+          type: string
+        agentVoiceId:
+          type: string
+        systemPrompt:
+          type: string
+        calcomEventTypeId:
+          type: ["string", "null"]
+        sheetsSpreadsheetId:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    SettingsUpdate:
+      type: object
+      properties:
+        businessName:
+          type: string
+        agentName:
+          type: string
+        agentVoiceId:
+          type: string
+        systemPrompt:
+          type: string
+        calcomEventTypeId:
+          type: string
+        sheetsSpreadsheetId:
+          type: string
+
+    TypeformAnswer:
+      type: object
+      required: [field, type]
+      properties:
+        field:
+          type: object
+          required: [id]
+          properties:
+            id:
+              type: string
+            ref:
+              type: ["string", "null"]
+        type:
+          type: string
+        text:
+          type: ["string", "null"]
+        email:
+          type: ["string", "null"]
+        phone_number:
+          type: ["string", "null"]
+
+    TypeformWebhookPayload:
+      type: object
+      required: [form_response]
+      properties:
+        form_response:
+          type: object
+          required: [form_id, token, submitted_at, answers]
+          properties:
+            form_id:
+              type: string
+            token:
+              type: string
+            submitted_at:
+              type: string
+            answers:
+              type: array
+              items:
+                $ref: "#/components/schemas/TypeformAnswer"
+
+    WebhookResponse:
+      type: object
+      required: [success, message]
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
