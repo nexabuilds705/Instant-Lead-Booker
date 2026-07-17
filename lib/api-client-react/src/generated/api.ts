@@ -25,9 +25,12 @@ import type {
   DashboardStats,
   ErrorResponse,
   GetDashboardActivityParams,
+  HandleLeadWebhookParams,
   HealthStatus,
   Lead,
+  LeadInput,
   LeadUpdate,
+  LeadWebhookPayload,
   ListCallsParams,
   ListLeadsParams,
   Settings,
@@ -139,6 +142,77 @@ export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, 
 
 
 
+
+export const getCreateLeadUrl = () => {
+
+
+
+
+  return `/api/leads`
+}
+
+/**
+ * @summary Create a new lead (from website form — replaces Typeform)
+ */
+export const createLead = async (leadInput: LeadInput, options?: RequestInit): Promise<Lead> => {
+
+  return customFetch<Lead>(getCreateLeadUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(leadInput)
+  }
+);}
+
+
+
+
+
+export const getCreateLeadMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createLead>>, TError,{data: BodyType<LeadInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createLead>>, TError,{data: BodyType<LeadInput>}, TContext> => {
+
+const mutationKey = ['createLead'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createLead>>, {data: BodyType<LeadInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createLead(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateLeadMutationResult = NonNullable<Awaited<ReturnType<typeof createLead>>>
+    export type CreateLeadMutationBody = BodyType<LeadInput>
+    export type CreateLeadMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Create a new lead (from website form — replaces Typeform)
+ */
+export const useCreateLead = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createLead>>, TError,{data: BodyType<LeadInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createLead>>,
+        TError,
+        {data: BodyType<LeadInput>},
+        TContext
+      > => {
+      return useMutation(getCreateLeadMutationOptions(options));
+    }
 
 export const getListLeadsUrl = (params?: ListLeadsParams,) => {
   const normalizedParams = new URLSearchParams();
@@ -918,6 +992,85 @@ export const useUpdateSettings = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getUpdateSettingsMutationOptions(options));
+    }
+
+export const getHandleLeadWebhookUrl = (params?: HandleLeadWebhookParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/webhooks/lead?${stringifiedParams}` : `/api/webhooks/lead`
+}
+
+/**
+ * @summary Generic lead intake webhook — accepts any form POST
+ */
+export const handleLeadWebhook = async (leadWebhookPayload: LeadWebhookPayload,
+    params?: HandleLeadWebhookParams, options?: RequestInit): Promise<WebhookResponse> => {
+
+  return customFetch<WebhookResponse>(getHandleLeadWebhookUrl(params),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(leadWebhookPayload)
+  }
+);}
+
+
+
+
+
+export const getHandleLeadWebhookMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof handleLeadWebhook>>, TError,{data: BodyType<LeadWebhookPayload>;params?: HandleLeadWebhookParams}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof handleLeadWebhook>>, TError,{data: BodyType<LeadWebhookPayload>;params?: HandleLeadWebhookParams}, TContext> => {
+
+const mutationKey = ['handleLeadWebhook'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof handleLeadWebhook>>, {data: BodyType<LeadWebhookPayload>;params?: HandleLeadWebhookParams}> = (props) => {
+          const {data,params} = props ?? {};
+
+          return  handleLeadWebhook(data,params,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type HandleLeadWebhookMutationResult = NonNullable<Awaited<ReturnType<typeof handleLeadWebhook>>>
+    export type HandleLeadWebhookMutationBody = BodyType<LeadWebhookPayload>
+    export type HandleLeadWebhookMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Generic lead intake webhook — accepts any form POST
+ */
+export const useHandleLeadWebhook = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof handleLeadWebhook>>, TError,{data: BodyType<LeadWebhookPayload>;params?: HandleLeadWebhookParams}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof handleLeadWebhook>>,
+        TError,
+        {data: BodyType<LeadWebhookPayload>;params?: HandleLeadWebhookParams},
+        TContext
+      > => {
+      return useMutation(getHandleLeadWebhookMutationOptions(options));
     }
 
 export const getHandleTypeformWebhookUrl = () => {

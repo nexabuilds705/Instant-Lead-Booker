@@ -173,6 +173,8 @@ export interface Settings {
   /** @nullable */
   leadScoringNotes?: string | null;
   onboardingCompleted: boolean;
+  /** @nullable */
+  apiKey?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -192,6 +194,30 @@ export interface SettingsUpdate {
   crmSoftware?: string;
   leadScoringNotes?: string;
   onboardingCompleted?: boolean;
+  apiKey?: string;
+}
+
+/**
+ * Flexible lead payload — accepts common form field name variants
+ */
+export interface LeadWebhookPayload {
+  name?: string;
+  fullName?: string;
+  first_name?: string;
+  last_name?: string;
+  phone?: string;
+  phoneNumber?: string;
+  mobile?: string;
+  email?: string;
+  service?: string;
+  serviceRequested?: string;
+  subject?: string;
+  description?: string;
+  message?: string;
+  notes?: string;
+  urgency?: string;
+  priority?: string;
+  api_key?: string;
 }
 
 export type TypeformAnswerField = {
@@ -227,6 +253,24 @@ export interface WebhookResponse {
   message: string;
 }
 
+export type LeadInputUrgency = typeof LeadInputUrgency[keyof typeof LeadInputUrgency];
+
+
+export const LeadInputUrgency = {
+  low: 'low',
+  medium: 'medium',
+  high: 'high',
+} as const;
+
+export interface LeadInput {
+  name: string;
+  phone: string;
+  email?: string;
+  serviceRequested: string;
+  description?: string;
+  urgency?: LeadInputUrgency;
+}
+
 export interface ErrorResponse {
   error: string;
 }
@@ -255,5 +299,9 @@ limit?: number;
 
 export type GetDashboardActivityParams = {
 limit?: number;
+};
+
+export type HandleLeadWebhookParams = {
+api_key?: string;
 };
 

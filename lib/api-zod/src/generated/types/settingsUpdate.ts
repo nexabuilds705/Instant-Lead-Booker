@@ -21,4 +21,5 @@ export interface SettingsUpdate {
   crmSoftware?: string;
   leadScoringNotes?: string;
   onboardingCompleted?: boolean;
+  apiKey?: string;
 }

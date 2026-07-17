@@ -6,10 +6,12 @@ import dashboardRouter from "./dashboard";
 import settingsRouter from "./settings";
 import webhooksRouter from "./webhooks";
 import voiceRouter from "./voice/index";
+import eventsRouter from "./events";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
+router.use(eventsRouter);
 router.use(leadsRouter);
 router.use(callsRouter);
 router.use(dashboardRouter);

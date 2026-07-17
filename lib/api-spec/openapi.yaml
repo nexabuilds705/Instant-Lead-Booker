@@ -37,6 +37,29 @@ paths:
                 $ref: "#/components/schemas/HealthStatus"
 
   /leads:
+    post:
+      operationId: createLead
+      tags: [leads]
+      summary: Create a new lead (from website form — replaces Typeform)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LeadInput"
+      responses:
+        "201":
+          description: Lead created and pipeline triggered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lead"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
     get:
       operationId: listLeads
       tags: [leads]
@@ -252,6 +275,39 @@ paths:
               schema:
                 $ref: "#/components/schemas/Settings"
 
+  /webhooks/lead:
+    post:
+      operationId: handleLeadWebhook
+      tags: [webhooks]
+      summary: Generic lead intake webhook — accepts any form POST
+      parameters:
+        - name: api_key
+          in: query
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LeadWebhookPayload"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/LeadWebhookPayload"
+      responses:
+        "200":
+          description: Lead received
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WebhookResponse"
+        "401":
+          description: Invalid API key
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /webhooks/typeform:
     post:
       operationId: handleTypeformWebhook
@@ -465,6 +521,8 @@ components:
           type: ["string", "null"]
         onboardingCompleted:
           type: boolean
+        apiKey:
+          type: ["string", "null"]
         createdAt:
           type: string
           format: date-time
@@ -503,6 +561,47 @@ components:
           type: string
         onboardingCompleted:
           type: boolean
+        apiKey:
+          type: string
+
+    LeadWebhookPayload:
+      type: object
+      description: Flexible lead payload — accepts common form field name variants
+      properties:
+        name:
+          type: string
+        fullName:
+          type: string
+        first_name:
+          type: string
+        last_name:
+          type: string
+        phone:
+          type: string
+        phoneNumber:
+          type: string
+        mobile:
+          type: string
+        email:
+          type: string
+        service:
+          type: string
+        serviceRequested:
+          type: string
+        subject:
+          type: string
+        description:
+          type: string
+        message:
+          type: string
+        notes:
+          type: string
+        urgency:
+          type: string
+        priority:
+          type: string
+        api_key:
+          type: string
 
     TypeformAnswer:
       type: object
@@ -552,6 +651,24 @@ components:
           type: boolean
         message:
           type: string
+
+    LeadInput:
+      type: object
+      required: [name, phone, serviceRequested]
+      properties:
+        name:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        serviceRequested:
+          type: string
+        description:
+          type: string
+        urgency:
+          type: string
+          enum: [low, medium, high]
 
     ErrorResponse:
       type: object

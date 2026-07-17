@@ -31,6 +31,8 @@ export interface Settings {
   /** @nullable */
   leadScoringNotes?: string | null;
   onboardingCompleted: boolean;
+  /** @nullable */
+  apiKey?: string | null;
   createdAt: Date;
   updatedAt: Date;
 }

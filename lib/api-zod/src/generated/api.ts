@@ -17,6 +17,36 @@ export const HealthCheckResponse = zod.object({
 
 
 /**
+ * @summary Create a new lead (from website form — replaces Typeform)
+ */
+export const CreateLeadBody = zod.object({
+  "name": zod.string(),
+  "phone": zod.string(),
+  "email": zod.string().optional(),
+  "serviceRequested": zod.string(),
+  "description": zod.string().optional(),
+  "urgency": zod.enum(['low', 'medium', 'high']).optional()
+})
+
+export const CreateLeadResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "phone": zod.string(),
+  "email": zod.string(),
+  "serviceRequested": zod.string(),
+  "description": zod.string(),
+  "status": zod.enum(['new', 'calling', 'qualified', 'unqualified', 'booked', 'lost']),
+  "score": zod.number(),
+  "qualified": zod.boolean(),
+  "urgency": zod.enum(['low', 'medium', 'high']),
+  "estimatedValue": zod.number().nullable(),
+  "notes": zod.string().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
  * @summary List all leads
  */
 export const listLeadsQueryLimitDefault = 50;
@@ -239,6 +269,7 @@ export const GetSettingsResponse = zod.object({
   "crmSoftware": zod.string().nullish(),
   "leadScoringNotes": zod.string().nullish(),
   "onboardingCompleted": zod.boolean(),
+  "apiKey": zod.string().nullish(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
 })
@@ -261,7 +292,8 @@ export const UpdateSettingsBody = zod.object({
   "monthlyVolume": zod.string().optional(),
   "crmSoftware": zod.string().optional(),
   "leadScoringNotes": zod.string().optional(),
-  "onboardingCompleted": zod.boolean().optional()
+  "onboardingCompleted": zod.boolean().optional(),
+  "apiKey": zod.string().optional()
 })
 
 export const UpdateSettingsResponse = zod.object({
@@ -280,8 +312,42 @@ export const UpdateSettingsResponse = zod.object({
   "crmSoftware": zod.string().nullish(),
   "leadScoringNotes": zod.string().nullish(),
   "onboardingCompleted": zod.boolean(),
+  "apiKey": zod.string().nullish(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Generic lead intake webhook — accepts any form POST
+ */
+export const HandleLeadWebhookQueryParams = zod.object({
+  "api_key": zod.coerce.string().optional()
+})
+
+export const HandleLeadWebhookBody = zod.object({
+  "name": zod.string().optional(),
+  "fullName": zod.string().optional(),
+  "first_name": zod.string().optional(),
+  "last_name": zod.string().optional(),
+  "phone": zod.string().optional(),
+  "phoneNumber": zod.string().optional(),
+  "mobile": zod.string().optional(),
+  "email": zod.string().optional(),
+  "service": zod.string().optional(),
+  "serviceRequested": zod.string().optional(),
+  "subject": zod.string().optional(),
+  "description": zod.string().optional(),
+  "message": zod.string().optional(),
+  "notes": zod.string().optional(),
+  "urgency": zod.string().optional(),
+  "priority": zod.string().optional(),
+  "api_key": zod.string().optional()
+}).describe('Flexible lead payload — accepts common form field name variants')
+
+export const HandleLeadWebhookResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string()
 })
 
 

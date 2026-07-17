@@ -21,6 +21,7 @@ export const settingsTable = pgTable("settings", {
   crmSoftware: text("crm_software"),
   leadScoringNotes: text("lead_scoring_notes"),
   onboardingCompleted: boolean("onboarding_completed").notNull().default(false),
+  apiKey: text("api_key"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 });
